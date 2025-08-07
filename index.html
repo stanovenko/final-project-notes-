@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOTES - Приложение для заметок</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --yellow: #FFF9C4;
+            --yellow-border: #FFEE58;
+            --green: #C8E6C9;
+            --green-border: #66BB6A;
+            --blue: #B3E5FC;
+            --blue-border: #0aa2e6;
+            --pink: #F8BBD0;
+            --pink-border: #920132;
+            --primary: #5C6BC0;
+            --primary-hover: #3F51B5;
+            --text: #333333;
+            --light-text: #757575;
+            --error: #F44336;
+            --success: #4CAF50;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background-color: #F5F7FB;
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .logo-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo {
+            height: 48px;
+            width: auto;
+        }
+
+        .app-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .notes-counter {
+            background: #EDE7F6;
+            border-radius: 16px;
+            padding: 8px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .favorites-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .favorites-toggle input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .favorites-toggle label {
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .note-form {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #FAFAFA;
+            transition: all 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(92, 107, 192, 0.1);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #9E9E9E;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 14px;
+            color: var(--light-text);
+            margin-top: 4px;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .color-option.selected {
+            transform: scale(1.1);
+            border-color: var(--text);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .color-yellow { background: var(--yellow); }
+        .color-green { background: var(--green); }
+        .color-blue { background: var(--blue); }
+        .color-pink { background: var(--pink); }
+
+        /* НОВАЯ СТРУКТУРА: бок о бок */
+        .form-row {
+            display: flex;
+            gap: 24px;
+        }
+
+        .description-column {
+            flex: 1;
+        }
+
+        .color-section-column {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .color-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .add-btn-container {
+            margin-top: auto;
+            padding-top: 24px;
+        }
+
+        .add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px 24px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .add-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .note-card {
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            border: 2px solid;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .note-yellow {
+            background: var(--yellow);
+            border-color: var(--yellow-border);
+        }
+        .note-green {
+            background: var(--green);
+            border-color: var(--green-border);
+        }
+        .note-blue {
+            background: var(--blue);
+            border-color: var(--blue-border);
+        }
+        .note-pink {
+            background: var(--pink);
+            border-color: var(--pink-border);
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .note-title {
+            font-weight: 700;
+            font-size: 20px;
+            flex: 1;
+            padding-right: 20px;
+            color: #2c3e50;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.7);
+            border: none;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .favorite-btn {
+            color: #FFA000;
+        }
+
+        .favorite-btn.favorited {
+            background: #FFF8E1;
+            color: #FF8F00;
+        }
+
+        .delete-btn {
+            color: #E53935;
+            background: rgba(229, 57, 53, 0.1);
+        }
+
+        .note-content {
+            flex: 1;
+            margin-bottom: 16px;
+            color: #455A64;
+        }
+
+        .note-date {
+            font-size: 14px;
+            color: var(--light-text);
+            margin-top: auto;
+            text-align: right;
+            font-style: italic;
+        }
+
+        .empty-notes {
+            text-align: center;
+            padding: 60px 20px;
+            color: #78909C;
+            font-size: 18px;
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+            fadeOut 0.5s ease 2.5s forwards;
+        }
+
+        .notification.error {
+            background: var(--error);
+        }
+
+        .notification.success {
+            background: var(--success);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .error-message {
+            color: var(--error);
+            margin-top: 6px;
+            font-size: 14px;
+            display: none;
+        }
+
+        /* Стили для локальных иконок */
+        .icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            vertical-align: middle;
+        }
+
+        .icon-note {
+            background-image: url('images/icons/notes.svg');
+        }
+
+        .icon-heart-inactive {
+            background-image: url('images/icons/heart inactive.svg');
+        }
+
+        .icon-heart-active {
+            background-image: url('images/icons/heart active.svg');
+        }
+
+        .icon-trash {
+            background-image: url('images/icons/trash.svg');
+        }
+
+        .icon-plus {
+            background-image: url('images/icons/plus-svgrepo-com 1.svg');
+            width: 20px;
+            height: 20px;
+        }
+
+        .icon-done {
+            background-image: url('images/icons/Done.svg');
+        }
+
+        .icon-error {
+            background-image: url('images/icons/Property 1=Error.svg');
+        }
+
+        .icon-empty-note {
+            background-image: url('images/icons/notes.svg');
+            width: 48px;
+            height: 48px;
+            margin-bottom: 25px;
+            opacity: 0.3;
+        }
+
+        .icon-empty-favorite {
+            background-image: url('images/icons/heart active.svg');
+            width: 48px;
+            height: 48px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .pin-icon {
+            margin-right: 6px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .logo-title {
+                gap: 12px;
+            }
+
+            .logo {
+                height: 40px;
+            }
+
+            .app-title {
+                font-size: 32px;
+            }
+
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .notes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+
+            .note-form {
+                padding: 24px;
+            }
+
+            /* Адаптив для новой структуры */
+            .form-row {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .color-section-column {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+            }
+
+            .logo {
+                height: 36px;
+            }
+
+            .app-title {
+                font-size: 28px;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .note-form {
+                padding: 20px;
+            }
+
+            input, textarea {
+                padding: 14px;
+            }
+
+            .add-btn {
+                padding: 14px;
+                font-size: 16px;
+            }
+
+            .section-title {
+                font-size: 18px;
+            }
+
+            .empty-notes {
+                padding: 40px 16px;
+                font-size: 16px;
+            }
+        }
+
+        @media (max-width: 375px) {
+            .header-controls {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .notes-counter {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="logo-title">
+            <img src="images/icons/Vector.svg" alt="Логотип NOTES" class="logo">
+            <h1 class="app-title">NOTES</h1>
+        </div>
+        <div class="header-controls">
+            <div class="notes-counter">
+                <span class="icon icon-note"></span>
+                <span id="notes-count">0</span> заметок
+            </div>
+            <div class="favorites-toggle">
+                <input type="checkbox" id="favorites-only">
+                <label for="favorites-only">Показать только избранные заметки</label>
+            </div>
+        </div>
+    </header>
+
+    <section class="note-form">
+        <h2 class="section-title">Название заметки</h2>
+        <div class="form-group">
+            <input type="text" id="note-title" placeholder="Напишите название новой заметки...">
+            <div class="char-counter"><span id="char-count">0</span>/50</div>
+            <div class="error-message" id="title-error">
+                <span class="icon icon-error"></span>
+                <span class="pin-icon">📌</span> Максимальная длина заголовка - 50 символов
+            </div>
+        </div>
+
+        <!-- НОВАЯ СТРУКТУРА: два столбца -->
+        <div class="form-row">
+            <!-- Левый столбец: описание заметки -->
+            <div class="description-column">
+                <h2 class="section-title">Описание новой заметки</h2>
+                <div class="form-group">
+                    <textarea id="note-content" placeholder="Напишите описание новой заметки..."></textarea>
+                    <div class="error-message" id="content-error">
+                        <span class="icon icon-error"></span>
+                        <span class="pin-icon">📌</span> Заполните все поля
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правый столбец: выбор цвета и кнопка -->
+            <div class="color-section-column">
+                <div class="color-section">
+                    <h2 class="section-title">Выберите цвет заметки</h2>
+                    <div class="color-picker">
+                        <div class="color-option color-yellow selected" data-color="yellow"></div>
+                        <div class="color-option color-green" data-color="green"></div>
+                        <div class="color-option color-blue" data-color="blue"></div>
+                        <div class="color-option color-pink" data-color="pink"></div>
+                    </div>
+
+                    <div class="add-btn-container">
+                        <button class="add-btn" id="add-note">
+                            <span class="icon icon-plus"></span> Добавить заметку
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="notes-grid" id="notes-container">
+        <div class="empty-notes" id="empty-message">
+            <span class="icon icon-empty-note"></span>
+            <p>У вас ещё нет ни одной заметки.</p>
+            <p>Заполните поля выше и создайте свою первую заметку!</p>
+        </div>
+    </section>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Состояние приложения
+        const state = {
+            notes: [],
+            selectedColor: 'yellow',
+            showOnlyFavorites: false
+        };
+
+        // Элементы DOM
+        const elements = {
+            notesContainer: document.getElementById('notes-container'),
+            notesCount: document.getElementById('notes-count'),
+            noteTitle: document.getElementById('note-title'),
+            noteContent: document.getElementById('note-content'),
+            addButton: document.getElementById('add-note'),
+            colorOptions: document.querySelectorAll('.color-option'),
+            favoritesOnly: document.getElementById('favorites-only'),
+            charCount: document.getElementById('char-count'),
+            titleError: document.getElementById('title-error'),
+            contentError: document.getElementById('content-error'),
+            emptyMessage: document.getElementById('empty-message')
+        };
+
+        // Инициализация
+        function init() {
+            // Загрузка заметок из localStorage
+            const savedNotes = localStorage.getItem('notes');
+            if (savedNotes) {
+                state.notes = JSON.parse(savedNotes);
+            }
+
+            updateNotesCount();
+            renderNotes();
+
+            // Слушатели событий
+            elements.addButton.addEventListener('click', addNote);
+            elements.noteTitle.addEventListener('input', updateCharCount);
+            elements.favoritesOnly.addEventListener('change', toggleFavoritesFilter);
+
+            // Выбор цвета
+            elements.colorOptions.forEach(option => {
+                option.addEventListener('click', () => selectColor(option.dataset.color));
+            });
+        }
+
+        // Обновление счетчика символов
+        function updateCharCount() {
+            const length = elements.noteTitle.value.length;
+            elements.charCount.textContent = length;
+
+            if (length > 50) {
+                elements.titleError.style.display = 'block';
+            } else {
+                elements.titleError.style.display = 'none';
+            }
+        }
+
+        // Выбор цвета заметки
+        function selectColor(color) {
+            state.selectedColor = color;
+
+            // Обновление UI
+            elements.colorOptions.forEach(option => {
+                if (option.dataset.color === color) {
+                    option.classList.add('selected');
+                } else {
+                    option.classList.remove('selected');
+                }
+            });
+        }
+
+        // Переключение фильтра избранных
+        function toggleFavoritesFilter() {
+            state.showOnlyFavorites = elements.favoritesOnly.checked;
+            renderNotes();
+        }
+
+        // Добавление новой заметки
+        function addNote() {
+            const title = elements.noteTitle.value.trim();
+            const content = elements.noteContent.value.trim();
+
+            // Валидация
+            let isValid = true;
+
+            if (!title || !content) {
+                elements.contentError.style.display = 'block';
+                isValid = false;
+            } else {
+                elements.contentError.style.display = 'none';
+            }
+
+            if (title.length > 50) {
+                elements.titleError.style.display = 'block';
+                isValid = false;
+            }
+
+            if (!isValid) return;
+
+            // Создание заметки
+            const newNote = {
+                id: Date.now().toString(),
+                title,
+                content,
+                color: state.selectedColor,
+                isFavorite: false,
+                createdAt: new Date()
+            };
+
+            // Добавление в начало списка
+            state.notes.unshift(newNote);
+
+            // Обновление UI
+            renderNotes();
+            updateNotesCount();
+            showNotification('📌 Заметка добавлена!', 'success');
+
+            // Очистка формы
+            elements.noteTitle.value = '';
+            elements.noteContent.value = '';
+            elements.charCount.textContent = '0';
+        }
+
+        // Удаление заметки
+        function deleteNote(id) {
+            state.notes = state.notes.filter(note => note.id !== id);
+            renderNotes();
+            updateNotesCount();
+            showNotification('📌 Заметка удалена', 'success');
+        }
+
+        // Переключение избранного
+        function toggleFavorite(id) {
+            state.notes = state.notes.map(note => {
+                if (note.id === id) {
+                    return { ...note, isFavorite: !note.isFavorite };
+                }
+                return note;
+            });
+            renderNotes();
+        }
+
+        // Обновление счетчика заметок
+        function updateNotesCount() {
+            elements.notesCount.textContent = state.notes.length;
+            localStorage.setItem('notes', JSON.stringify(state.notes));
+        }
+
+        // Отображение уведомления
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+
+            const icon = document.createElement('span');
+            icon.className = `icon ${type === 'success' ? 'icon-done' : 'icon-error'}`;
+
+            // Добавляем сообщение с символом 📌
+            const messageSpan = document.createElement('span');
+            messageSpan.textContent = message;
+
+            notification.appendChild(icon);
+            notification.appendChild(messageSpan);
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Форматирование даты
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Отрисовка заметок
+        function renderNotes() {
+            elements.notesContainer.innerHTML = '';
+
+            // Фильтрация заметок
+            let notesToShow = state.notes;
+            if (state.showOnlyFavorites) {
+                notesToShow = state.notes.filter(note => note.isFavorite);
+            }
+
+            // Проверка на пустой список
+            if (notesToShow.length === 0) {
+                if (state.showOnlyFavorites && state.notes.length > 0) {
+                    elements.emptyMessage.innerHTML = `
+                        <span class="icon icon-empty-favorite"></span>
+                        <p>У вас нет избранных заметок</p>
+                    `;
+                } else if (state.notes.length === 0) {
+                    elements.emptyMessage.innerHTML = `
+                        <span class="icon icon-empty-note"></span>
+                        <p>У вас ещё нет ни одной заметки.</p>
+                        <p>Заполните поля выше и создайте свою первую заметку!</p>
+                    `;
+                } else {
+                    elements.emptyMessage.textContent = 'Ничего не найдено';
+                }
+                elements.notesContainer.appendChild(elements.emptyMessage);
+                return;
+            }
+
+            // Отрисовка заметок
+            notesToShow.forEach(note => {
+                const noteElement = document.createElement('div');
+                noteElement.className = `note-card note-${note.color}`;
+                noteElement.innerHTML = `
+                    <div class="note-header">
+                        <div class="note-title">${note.title}</div>
+                        <div class="note-actions">
+                            <button class="action-btn favorite-btn ${note.isFavorite ? 'favorited' : ''}"
+                                    data-id="${note.id}"
+                                    title="${note.isFavorite ? 'Убрать из избранного' : 'Добавить в избранное'}">
+                                <span class="icon ${note.isFavorite ? 'icon-heart-active' : 'icon-heart-inactive'}"></span>
+                            </button>
+                            <button class="action-btn delete-btn"
+                                    data-id="${note.id}"
+                                    title="Удалить заметку">
+                                <span class="icon icon-trash"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="note-content">${note.content}</div>
+                    <div class="note-date">${formatDate(note.createdAt)}</div>
+                `;
+                elements.notesContainer.appendChild(noteElement);
+            });
+
+            // Добавление обработчиков событий
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                btn.addEventListener('click', () => toggleFavorite(btn.dataset.id));
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteNote(btn.dataset.id));
+            });
+        }
+
+        // Запуск приложения
+        init();
+    });
+</script>
+</body>
+</html>
